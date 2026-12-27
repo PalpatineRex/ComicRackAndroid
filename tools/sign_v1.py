@@ -6,11 +6,13 @@ Needs the 'cryptography' package:  pip install cryptography
   sign_v1.py gen-test-key  KEY.pem CERT.pem          create a throwaway test key
   sign_v1.py sign IN.apk OUT.apk KEY.pem CERT.pem    sign (IN may be signed; old signature is dropped)
 
+Encrypted private-key PEMs prompt for their passphrase when signing interactively.
 v1 only: fine for apps with targetSdk < 30. For releases CI uses tools/sign.sh (jarsigner).
 Never commit key files (.gitignore blocks *.pem).
 """
 import base64
 import datetime
+import getpass
 import hashlib
 import sys
 import zipfile
@@ -22,6 +24,19 @@ from cryptography.hazmat.primitives.serialization import pkcs7
 from cryptography.x509.oid import NameOID
 
 CREATED_BY = "ComicRackAndroid tools (sign_v1.py)"
+
+
+def load_private_key(path: str):
+    with open(path, "rb") as f:
+        data = f.read()
+    try:
+        return serialization.load_pem_private_key(data, password=None)
+    except TypeError:
+        password = getpass.getpass("Signing key passphrase: ")
+        try:
+            return serialization.load_pem_private_key(data, password=password.encode("utf-8"))
+        except ValueError as e:
+            raise SystemExit("Unable to load signing key; check the passphrase.") from e
 
 
 def b64(data: bytes) -> str:
@@ -67,8 +82,15 @@ def gen_test_key(key_path: str, cert_path: str) -> None:
 
 
 def sign(src: str, dst: str, key_path: str, cert_path: str) -> None:
-    key = serialization.load_pem_private_key(open(key_path, "rb").read(), password=None)
-    cert = x509.load_pem_x509_certificate(open(cert_path, "rb").read())
+    key = load_private_key(key_path)
+    with open(cert_path, "rb") as f:
+        cert = x509.load_pem_x509_certificate(f.read())
+    key_public = key.public_key().public_bytes(
+        serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    cert_public = cert.public_key().public_bytes(
+        serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    if key_public != cert_public:
+        raise SystemExit("Signing key does not match the certificate.")
 
     with zipfile.ZipFile(src) as zin:
         infos = [i for i in zin.infolist()

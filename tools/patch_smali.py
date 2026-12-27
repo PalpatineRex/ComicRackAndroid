@@ -132,6 +132,11 @@ EDITS = [
      "invoke-static {v5, v10, v9}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;Landroid/graphics/Rect;Landroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;",
      "invoke-static {v5, v10, v9}, Lcra/fork/Img;->decode(Ljava/io/InputStream;Landroid/graphics/Rect;Landroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;"),
 
+    # Page renderer: use larger texture tiles to avoid seams at the original 2048px boundary.
+    ("smali/com/cyo/comicrack/a/b/t.smali",
+     "    const/16 v0, 0x800",
+     "    const/16 v0, 0x2000"),
+
     # JPEG XL: ".jxl" is accepted as a page extension (Android 5+, where the bundled library loads)
     (J_SMALI,
      "    :cra_img_end\n\n    sput-object v0, Lcom/cyo/comicrack/a/b/j;->d:Ljava/util/List;",

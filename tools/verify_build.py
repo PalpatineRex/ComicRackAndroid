@@ -179,6 +179,11 @@ def main() -> None:
                for o in [i.get_output()] if "BitmapFactory;->decodeStream(" in o]
         checks.append((f"CE: JPEG XL decode hook ({cls[1:-1].rsplit('/', 1)[1]}: {want} page decodes via Img.decode)",
                        len(calls) == want and not raw))
+    tile_ctor = method_ins(dex, "Lcom/cyo/comicrack/a/b/t;", "<init>", "(Landroid/graphics/Bitmap;)V") or []
+    checks.append(("Page renderer uses 8192px bitmap tiles",
+                   any(n == "const/16" and o == "v0, 8192" for n, o in tile_ctor)
+                   and any("Lcom/cyo/comicrack/a/b/t;-><init>(Landroid/graphics/Bitmap; I)V" in o
+                           for _, o in tile_ctor)))
     libs = {n for n in z.namelist() if n.startswith("lib/") and n.endswith("/libjxlcoder.so")}
     checks.append(("CE: JPEG XL native libraries bundled (lib/*/libjxlcoder.so, arm64-v8a included)",
                    "lib/arm64-v8a/libjxlcoder.so" in libs and len(libs) >= 2))
