@@ -132,76 +132,10 @@ EDITS = [
      "invoke-static {v5, v10, v9}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;Landroid/graphics/Rect;Landroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;",
      "invoke-static {v5, v10, v9}, Lcra/fork/Img;->decode(Ljava/io/InputStream;Landroid/graphics/Rect;Landroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;"),
 
-    # Page renderer: reserve a one-pixel sampling gutter around 2046px tiles. The
-    # resulting GL textures stay at or below the original 2048px limit.
+    # Page renderer: use larger texture tiles to avoid seams at the original 2048px boundary.
     ("smali/com/cyo/comicrack/a/b/t.smali",
      "    const/16 v0, 0x800",
-     "    const/16 v0, 0x7fe"),
-    ("smali/com/cyo/comicrack/a/b/t.smali",
-     "    :try_start_0\n"
-     "    move-object/from16 v0, p0\n\n"
-     "    iget-object v2, v0, Lcom/cyo/comicrack/a/b/t;->f:Landroid/graphics/Bitmap;\n\n"
-     "    invoke-static {v2, v9, v10, v11, v12}, Landroid/graphics/Bitmap;->createBitmap(Landroid/graphics/Bitmap;IIII)Landroid/graphics/Bitmap;\n\n"
-     "    move-result-object v13\n\n"
-     "    .line 136\n"
-     "    move-object/from16 v0, p0\n\n"
-     "    iget-object v14, v0, Lcom/cyo/comicrack/a/b/t;->g:[Lcom/cyo/comicrack/a/b/u;\n"
-     "    :try_end_0\n"
-     "    .catch Ljava/lang/OutOfMemoryError; {:try_start_0 .. :try_end_0} :catch_1\n\n"
-     "    add-int/lit8 v2, v3, 0x1\n\n"
-     "    :try_start_1\n"
-     "    new-instance v15, Lcom/cyo/comicrack/a/b/u;\n\n"
-     "    invoke-static {v9, v10, v11, v12}, Lcom/cyo/common/a/d;->a(IIII)Landroid/graphics/Rect;\n\n"
-     "    move-result-object v16\n\n"
-     "    move-object/from16 v0, v16\n\n"
-     "    invoke-direct {v15, v13, v0}, Lcom/cyo/comicrack/a/b/u;-><init>(Landroid/graphics/Bitmap;Landroid/graphics/Rect;)V\n\n"
-     "    aput-object v15, v14, v3\n"
-     "    :try_end_1\n"
-     "    .catch Ljava/lang/OutOfMemoryError; {:try_start_1 .. :try_end_1} :catch_0",
-     "    :try_start_0\n"
-     "    move-object/from16 v0, p0\n\n"
-     "    iget-object v2, v0, Lcom/cyo/comicrack/a/b/t;->f:Landroid/graphics/Bitmap;\n\n"
-     "    invoke-static {v2, v9, v10, v11, v12}, Lcom/cyo/comicrack/a/b/Tile;->create(Landroid/graphics/Bitmap;IIII)Lcom/cyo/comicrack/a/b/u;\n\n"
-     "    move-result-object v13\n\n"
-     "    .line 136\n"
-     "    move-object/from16 v0, p0\n\n"
-     "    iget-object v14, v0, Lcom/cyo/comicrack/a/b/t;->g:[Lcom/cyo/comicrack/a/b/u;\n"
-     "    :try_end_0\n"
-     "    .catch Ljava/lang/OutOfMemoryError; {:try_start_0 .. :try_end_0} :catch_1\n\n"
-     "    add-int/lit8 v2, v3, 0x1\n\n"
-     "    :try_start_1\n"
-     "    aput-object v13, v14, v3\n"
-     "    :try_end_1\n"
-     "    .catch Ljava/lang/OutOfMemoryError; {:try_start_1 .. :try_end_1} :catch_0"),
-    ("smali/com/cyo/comicrack/a/b/t.smali",
-     "    iget-object v3, p0, Lcom/cyo/comicrack/a/b/t;->g:[Lcom/cyo/comicrack/a/b/u;\n\n"
-     "    iget v4, p0, Lcom/cyo/comicrack/a/b/t;->h:I\n\n"
-     "    mul-int/2addr v2, v4\n\n"
-     "    add-int/2addr v1, v2\n\n"
-     "    aget-object v1, v3, v1\n\n"
-     "    iget-object v1, v1, Lcom/cyo/comicrack/a/b/u;->a:Landroid/graphics/Bitmap;\n\n"
-     "    iget v2, p0, Lcom/cyo/comicrack/a/b/t;->i:I\n\n"
-     "    rem-int v2, p1, v2\n\n"
-     "    iget v3, p0, Lcom/cyo/comicrack/a/b/t;->i:I\n\n"
-     "    rem-int v3, p2, v3\n\n"
-     "    invoke-virtual {v1, v2, v3}, Landroid/graphics/Bitmap;->getPixel(II)I",
-     "    iget-object v3, p0, Lcom/cyo/comicrack/a/b/t;->g:[Lcom/cyo/comicrack/a/b/u;\n\n"
-     "    iget v4, p0, Lcom/cyo/comicrack/a/b/t;->h:I\n\n"
-     "    mul-int/2addr v2, v4\n\n"
-     "    add-int/2addr v1, v2\n\n"
-     "    aget-object v4, v3, v1\n\n"
-     "    iget-object v1, v4, Lcom/cyo/comicrack/a/b/u;->a:Landroid/graphics/Bitmap;\n\n"
-     "    iget v2, p0, Lcom/cyo/comicrack/a/b/t;->i:I\n\n"
-     "    rem-int v2, p1, v2\n\n"
-     "    iget-object v3, v4, Lcom/cyo/comicrack/a/b/u;->b:Landroid/graphics/Rect;\n\n"
-     "    iget v3, v3, Landroid/graphics/Rect;->left:I\n\n"
-     "    add-int/2addr v2, v3\n\n"
-     "    iget v3, p0, Lcom/cyo/comicrack/a/b/t;->i:I\n\n"
-     "    rem-int v3, p2, v3\n\n"
-     "    iget-object v4, v4, Lcom/cyo/comicrack/a/b/u;->b:Landroid/graphics/Rect;\n\n"
-     "    iget v4, v4, Landroid/graphics/Rect;->top:I\n\n"
-     "    add-int/2addr v3, v4\n\n"
-     "    invoke-virtual {v1, v2, v3}, Landroid/graphics/Bitmap;->getPixel(II)I"),
+     "    const/16 v0, 0x2000"),
 
     # JPEG XL: ".jxl" is accepted as a page extension (Android 5+, where the bundled library loads)
     (J_SMALI,
