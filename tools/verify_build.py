@@ -94,10 +94,11 @@ def main() -> None:
             "Lcra/fork/Rar5Fix;", "Lcra/fork/Rar5Reader;", "Lcra/fork/Rar5Reader$Entry;",
             "Lcra/fork/Rar5Reader$Filter;", "Lcra/fork/Rar5Reader$Lz;", "Lcra/fork/Rar5Reader$1;",
             "Lcra/fork/Cont;", "Lcra/fork/Meta;", "Lcra/fork/Img;",
-            "Lcom/awxkee/jxlcoder/JxlCoder;", "Lcra/fork/Tr;", "Lcra/fork/TrSet;"}
+            "Lcom/awxkee/jxlcoder/JxlCoder;", "Lcra/fork/Tr;", "Lcra/fork/TrSet;",
+            "Lcom/cyo/comicrack/a/b/Tile;"}
     cont = {n for n in names if n.startswith("Lcra/fork/ContReader")}
     test_classes = {n for n in names if n.startswith("Lcra/test/")}
-    checks.append(("classes: 1421 original - 376 dead + cra/fork (Natural, Updater, UpdatePrompt, Perms, Rar5*, Cont*, Meta, Img, JxlCoder, Tr, TrSet), no test class",
+    checks.append(("classes: 1421 original - 376 dead + fork classes (including tile helper), no test class",
                    len(names) == 1421 - 376 + len(ours) + len(cont) and ours <= names and not test_classes))
     # Dead code (AdMob, twitter4j, the Twitter module) is gone and nothing names it any more:
     # every class a declaration or instruction refers to has its descriptor in the string table.
@@ -180,10 +181,18 @@ def main() -> None:
         checks.append((f"CE: JPEG XL decode hook ({cls[1:-1].rsplit('/', 1)[1]}: {want} page decodes via Img.decode)",
                        len(calls) == want and not raw))
     tile_ctor = method_ins(dex, "Lcom/cyo/comicrack/a/b/t;", "<init>", "(Landroid/graphics/Bitmap;)V") or []
-    checks.append(("Page renderer uses 8192px bitmap tiles",
-                   any(n == "const/16" and o == "v0, 8192" for n, o in tile_ctor)
+    tile_split = method_ins(dex, "Lcom/cyo/comicrack/a/b/t;", "i", "()V") or []
+    tile_helper = method_ins(dex, "Lcom/cyo/comicrack/a/b/Tile;", "create",
+                             "(Landroid/graphics/Bitmap; I I I I)") or []
+    checks.append(("Page renderer keeps GL textures within 2048px",
+                   any(n == "const/16" and o == "v0, 2046" for n, o in tile_ctor)
                    and any("Lcom/cyo/comicrack/a/b/t;-><init>(Landroid/graphics/Bitmap; I)V" in o
                            for _, o in tile_ctor)))
+    checks.append(("Page renderer uses one-pixel sampling gutters on split tiles",
+                   any("Lcom/cyo/comicrack/a/b/Tile;->create(" in o for _, o in tile_split)
+                   and any("Bitmap;->createBitmap(" in o for _, o in tile_helper)
+                   and any("Lcom/cyo/comicrack/a/b/u;->b Landroid/graphics/Rect;" in o
+                           for _, o in tile_helper)))
     libs = {n for n in z.namelist() if n.startswith("lib/") and n.endswith("/libjxlcoder.so")}
     checks.append(("CE: JPEG XL native libraries bundled (lib/*/libjxlcoder.so, arm64-v8a included)",
                    "lib/arm64-v8a/libjxlcoder.so" in libs and len(libs) >= 2))
