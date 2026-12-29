@@ -101,6 +101,9 @@ Needs Python 3.10+, Java 8+, `pip install cryptography androguard loguru`, apkto
   sync can add or remove files there. Test it with a spare device or a copy of the folder.
 
 ### Written, built and verified in CI (dry run), not yet run on a device
+- Reader navigation: after ten page-change requests, the original fallback could add a random
+  offset when internal registration flags did not match. The patch now preserves the requested
+  page index; on-device confirmation is pending.
 - Update check (`tools/smali/cra/fork/Updater.smali`, `UpdatePrompt.smali`): at most once a day when
   the library opens, reads `releases/latest` of this repo; tag `2.9.187` -> versionCode
   with the build formula; if newer, "Version X is available. Update now?" -> opens the release's `.apk`

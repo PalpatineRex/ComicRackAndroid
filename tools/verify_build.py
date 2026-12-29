@@ -184,6 +184,15 @@ def main() -> None:
                    any(n == "const/16" and o == "v0, 8192" for n, o in tile_ctor)
                    and any("Lcom/cyo/comicrack/a/b/t;-><init>(Landroid/graphics/Bitmap; I)V" in o
                            for _, o in tile_ctor)))
+    reader_navigation = method_ins(
+        dex, "Lcom/cyo/comicrack/viewer/ReaderActivity;", "a",
+        "I Z Lcom/cyo/comicrack/viewer/fj;)Z",
+    ) or []
+    checks.append(("Reader navigation keeps the requested page (no random offset)",
+                   bool(reader_navigation)
+                   and not any("Ljava/util/Random;" in o for _, o in reader_navigation)
+                   and any("PageView;->a(" in o and "Lcom/cyo/comicrack/viewer/fh;" in o
+                           for _, o in reader_navigation)))
     libs = {n for n in z.namelist() if n.startswith("lib/") and n.endswith("/libjxlcoder.so")}
     checks.append(("CE: JPEG XL native libraries bundled (lib/*/libjxlcoder.so, arm64-v8a included)",
                    "lib/arm64-v8a/libjxlcoder.so" in libs and len(libs) >= 2))

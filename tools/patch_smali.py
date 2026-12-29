@@ -238,6 +238,12 @@ def ad_method_stub(header: str) -> tuple[str, str]:
 # (smali file, start marker, end marker, replacement): text from the start marker up to
 # (not including) the first end marker after it is replaced. Start must occur once.
 CUTS = [
+    # Reader: keep the requested page after the ten-navigation fallback threshold.
+    # The original fallback applies a random offset when registration flags do not match.
+    (READER,
+     "    :cond_7\n    invoke-static {p0, v0}, Lcom/cyo/common/a;->a(Landroid/content/Context;I)B",
+     "    .line 2508\n    :pswitch_0",
+     "    :cond_7\n" + block("move v1, v0", "goto/16 :goto_2") + "\n"),
     # Reader: interstitial ad. Q() built the ad (null when none): remove it, its field
     # and both callers; "page-turn ad then Runnable" becomes "Runnable".
     (READER, ".method private Q()Lcom/a/a/a/c;", ".method private R()V", ""),
